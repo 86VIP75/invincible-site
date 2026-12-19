@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVINCIBLE — Фанатский сайт</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#0a0a0f;color:#e8e8f0;font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden;line-height:1.6}
+body.modal-open{overflow:hidden}
+#bg-particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,10,15,0.7);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,210,77,0.15);transition:padding 0.3s}
+nav.scrolled{padding:12px 40px;background:rgba(10,10,15,0.95)}
+.nav-logo{font-family:'Impact','Arial Black',sans-serif;font-size:24px;letter-spacing:2px;color:#ffd24d;text-shadow:0 0 15px rgba(255,210,77,0.5);cursor:pointer;transition:transform 0.3s}
+.nav-logo:hover{transform:scale(1.05)}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-links a{color:#e8e8f0;text-decoration:none;font-size:14px;text-transform:uppercase;letter-spacing:1px;position:relative;padding:5px 0;transition:color 0.3s}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:#ff3030;transition:width 0.3s}
+.nav-links a:hover{color:#ffd24d}
+.nav-links a:hover::after{width:100%}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px 60px;overflow:hidden;z-index:1}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,48,48,0.25),transparent 55%),radial-gradient(circle at 20% 80%,rgba(255,210,77,0.15),transparent 50%),radial-gradient(circle at 80% 20%,rgba(80,120,255,0.12),transparent 50%);animation:bgPulse 8s ease-in-out infinite}
+@keyframes bgPulse{0%,100%{opacity:0.8;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+.hero-title{position:relative;font-family:'Impact','Arial Black',sans-serif;font-size:clamp(60px,14vw,180px);letter-spacing:6px;line-height:0.9;color:#fff;text-shadow:0 0 20px rgba(255,48,48,0.8),0 0 60px rgba(255,48,48,0.5),4px 4px 0 #ff3030;animation:titleFloat 4s ease-in-out infinite;z-index:2}
+@keyframes titleFloat{0%,100%{transform:translateY(0) rotate(-0.5deg)}50%{transform:translateY(-10px) rotate(0.5deg)}}
+.hero-title .letter{display:inline-block;animation:letterPop 0.6s cubic-bezier(0.34,1.56,0.64,1) backwards}
+@keyframes letterPop{0%{opacity:0;transform:translateY(50px) scale(0.5) rotate(-20deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.hero-sub{position:relative;margin-top:20px;font-size:clamp(14px,2vw,20px);letter-spacing:6px;text-transform:uppercase;color:#ffd24d;opacity:0;animation:fadeUp 1s 1.2s forwards;z-index:2}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+.hero-desc{position:relative;max-width:600px;margin-top:25px;font-size:16px;color:#aaa;opacity:0;animation:fadeUp 1s 1.5s forwards;z-index:2}
+.hero-cta{position:relative;margin-top:40px;display:flex;gap:15px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp 1s 1.8s forwards;z-index:2}
+.btn{padding:14px 32px;font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:4px;cursor:pointer;border:none;transition:all 0.3s;position:relative;overflow:hidden}
+.btn-primary{background:linear-gradient(135deg,#ff3030,#a01010);color:#fff;box-shadow:0 0 20px rgba(255,48,48,0.5)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(255,48,48,0.8)}
+.btn-secondary{background:transparent;color:#ffd24d;border:2px solid #ffd24d}
+.btn-secondary:hover{background:#ffd24d;color:#0a0a0f;transform:translateY(-3px)}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transition:left 0.5s}
+.btn:hover::before{left:100%}
+section{position:relative;padding:100px 40px;z-index:1}
+.section-title{font-family:'Impact','Arial Black',sans-serif;font-size:clamp(36px,6vw,64px);text-align:center;letter-spacing:4px;color:#ffd24d;text-shadow:0 0 30px rgba(255,210,77,0.4);margin-bottom:15px}
+.section-title span{color:#ff3030}
+.section-sub{text-align:center;color:#888;margin-bottom:60px;font-size:16px}
+.about-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.about-text h3{font-size:28px;color:#ffd24d;margin-bottom:20px}
+.about-text p{margin-bottom:15px;color:#bbb}
+.about-text .highlight{color:#ff3030;font-weight:bold}
+.about-visual{position:relative;height:400px;display:flex;align-items:center;justify-content:center}
+.about-visual img{max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 0 40px rgba(255,210,77,0.5);object-fit:cover;border:3px solid #ff3030}
+.about-visual .about-fallback{width:220px;height:280px;background:linear-gradient(135deg,#ffd24d 0%,#ffb020 50%,#ffd24d 100%);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Impact',sans-serif;font-size:120px;color:#ff3030;text-shadow:0 0 20px rgba(255,48,48,0.8);box-shadow:0 0 40px rgba(255,210,77,0.6)}
+.characters-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px}
+.char-card{background:linear-gradient(180deg,rgba(30,30,40,0.8),rgba(15,15,20,0.8));border:1px solid rgba(255,210,77,0.2);border-radius:12px;padding:25px 20px;text-align:center;cursor:pointer;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;opacity:0;transform:translateY(50px)}
+.char-card.visible{opacity:1;transform:translateY(0)}
+.char-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff3030,#ffd24d);transform:scaleX(0);transform-origin:left;transition:transform 0.4s}
+.char-card:hover{transform:translateY(-10px) scale(1.03);border-color:#ff3030;box-shadow:0 20px 40px rgba(255,48,48,0.3)}
+.char-card:hover::before{transform:scaleX(1)}
+.char-avatar{width:120px;height:120px;border-radius:50%;margin:0 auto 18px;position:relative;overflow:hidden;transition:transform 0.4s;border:2px solid rgba(255,210,77,0.4);background:#1a1a24}
+.char-card:hover .char-avatar{transform:scale(1.1);border-color:#ff3030;box-shadow:0 0 30px rgba(255,48,48,0.6)}
+.char-avatar img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.char-avatar .avatar-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Impact',sans-serif;font-size:52px;color:#fff}
+.char-avatar.marc .avatar-fallback{background:linear-gradient(135deg,#ffd24d,#ff3030)}
+.char-avatar.nolan .avatar-fallback{background:linear-gradient(135deg,#e0e0e0,#a0a0a0)}
+.char-avatar.debbie .avatar-fallback{background:linear-gradient(135deg,#ff6090,#a02050)}
+.char-avatar.allen .avatar-fallback{background:linear-gradient(135deg,#60ff60,#208020)}
+.char-avatar.cecil .avatar-fallback{background:linear-gradient(135deg,#6080ff,#2030a0)}
+.char-avatar.atom .avatar-fallback{background:linear-gradient(135deg,#80ffff,#2060a0)}
+.char-name{font-size:20px;color:#ffd24d;margin-bottom:6px;font-weight:bold}
+.char-role{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#ff3030;margin-bottom:10px}
+.char-desc{font-size:13px;color:#aaa;line-height:1.5}
+.char-more{margin-top:12px;font-size:11px;color:#ffd24d;text-transform:uppercase;letter-spacing:1px;opacity:0.7;transition:opacity 0.3s}
+.char-card:hover .char-more{opacity:1}
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal{background:linear-gradient(180deg,#1a1a24,#0f0f16);border:1px solid rgba(255,210,77,0.3);border-radius:16px;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;position:relative;transform:translateY(40px) scale(0.95);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 30px 80px rgba(255,48,48,0.25)}
+.modal-overlay.show .modal{transform:translateY(0) scale(1)}
+.modal::-webkit-scrollbar{width:8px}
+.modal::-webkit-scrollbar-track{background:#0a0a0f}
+.modal::-webkit-scrollbar-thumb{background:#ff3030;border-radius:4px}
+.modal-close{position:sticky;top:12px;float:right;margin:12px 12px 0 0;width:38px;height:38px;border-radius:50%;background:rgba(255,48,48,0.15);border:1px solid rgba(255,48,48,0.4);color:#ff3030;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;z-index:10}
+.modal-close:hover{background:#ff3030;color:#fff;transform:rotate(90deg) scale(1.1)}
+.modal-portrait{position:relative;width:100%;height:280px;overflow:hidden;border-radius:16px 16px 0 0;background:#0a0a0f;display:flex;align-items:center;justify-content:center}
+.modal-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.modal-portrait::after{content:'';position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(180deg,transparent,#1a1a24);pointer-events:none}
+.modal-portrait .portrait-fallback{font-family:'Impact',sans-serif;font-size:120px;color:#ffd24d;display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:linear-gradient(135deg,#1a1a24,#0a0a0f)}
+.portrait-badge{position:absolute;top:15px;left:15px;padding:5px 12px;background:rgba(0,0,0,0.7);border:1px solid rgba(255,210,77,0.5);border-radius:20px;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#ffd24d;z-index:2}
+.modal-header{padding:25px 35px 20px;display:flex;gap:25px;align-items:center;border-bottom:1px solid rgba(255,210,77,0.15);position:relative}
+.modal-avatar{width:70px;height:70px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid #ffd24d;box-shadow:0 0 20px rgba(255,210,77,0.5)}
+.modal-avatar img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.modal-avatar .avatar-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Impact',sans-serif;font-size:32px;color:#fff;background:linear-gradient(135deg,#ffd24d,#ff3030)}
+.modal-header-info{flex:1}
+.modal-name{font-family:'Impact',sans-serif;font-size:30px;letter-spacing:2px;color:#ffd24d;margin-bottom:6px}
+.modal-role{font-size:13px;text-transform:uppercase;letter-spacing:3px;color:#ff3030;margin-bottom:8px}
+.modal-tagline{font-size:14px;color:#aaa;font-style:italic}
+.modal-body{padding:25px 35px 35px}
+.modal-section-title{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:#ffd24d;margin-bottom:15px;padding-bottom:8px;border-bottom:1px solid rgba(255,210,77,0.2);display:flex;align-items:center;gap:10px}
+.modal-section-title::before{content:'';width:4px;height:16px;background:#ff3030;border-radius:2px}
+.modal-bio p{color:#ccc;font-size:15px;line-height:1.7;margin-bottom:14px;animation:bioFade 0.5s backwards}
+.modal-bio p:nth-child(1){animation-delay:0.1s}
+.modal-bio p:nth-child(2){animation-delay:0.2s}
+.modal-bio p:nth-child(3){animation-delay:0.3s}
+.modal-bio p:nth-child(4){animation-delay:0.4s}
+@keyframes bioFade{0%{opacity:0;transform:translateY(15px)}100%{opacity:1;transform:translateY(0)}}
+.modal-bio .highlight{color:#ff3030;font-weight:bold}
+.modal-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:25px}
+.modal-stat{background:rgba(255,48,48,0.08);border:1px solid rgba(255,48,48,0.25);border-radius:8px;padding:12px 15px;animation:statFade 0.5s backwards}
+.modal-stat:nth-child(1){animation-delay:0.15s}
+.modal-stat:nth-child(2){animation-delay:0.25s}
+.modal-stat:nth-child(3){animation-delay:0.35s}
+.modal-stat:nth-child(4){animation-delay:0.45s}
+@keyframes statFade{0%{opacity:0;transform:scale(0.9)}100%{opacity:1;transform:scale(1)}}
+.modal-stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:4px}
+.modal-stat-value{font-size:15px;font-weight:bold;color:#ffd24d}
+.timeline{max-width:900px;margin:0 auto;position:relative;padding-left:40px}
+.timeline::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#ff3030,#ffd24d,transparent)}
+.timeline-item{position:relative;margin-bottom:40px;opacity:0;transform:translateX(-30px);transition:all 0.6s}
+.timeline-item.visible{opacity:1;transform:translateX(0)}
+.timeline-item::before{content:'';position:absolute;left:-34px;top:6px;width:14px;height:14px;border-radius:50%;background:#ff3030;box-shadow:0 0 15px rgba(255,48,48,0.8);animation:dotPulse 2s infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1);box-shadow:0 0 15px rgba(255,48,48,0.8)}50%{transform:scale(1.3);box-shadow:0 0 25px rgba(255,48,48,1)}}
+.timeline-item h4{font-size:20px;color:#ffd24d;margin-bottom:8px}
+.timeline-item p{color:#aaa;font-size:15px}
+.stats{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;text-align:center}
+.stat-box{background:linear-gradient(180deg,rgba(30,30,40,0.6),rgba(15,15,20,0.6));border:1px solid rgba(255,210,77,0.2);border-radius:12px;padding:30px 20px;transition:all 0.3s}
+.stat-box:hover{border-color:#ff3030;transform:translateY(-5px);box-shadow:0 15px 30px rgba(255,48,48,0.2)}
+.stat-num{font-family:'Impact',sans-serif;font-size:48px;color:#ff3030;text-shadow:0 0 20px rgba(255,48,48,0.5);display:block}
+.stat-label{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:#888;margin-top:8px}
+.quote-section{text-align:center;padding:100px 20px}
+.quote{max-width:800px;margin:0 auto;font-size:clamp(20px,3vw,32px);font-style:italic;color:#fff;line-height:1.4;position:relative;opacity:0;transition:opacity 0.8s}
+.quote.visible{opacity:1}
+.quote::before{content:'"';position:absolute;top:-40px;left:-20px;font-size:120px;color:rgba(255,48,48,0.3);font-family:Georgia,serif}
+.quote-author{margin-top:25px;font-size:16px;color:#ffd24d;letter-spacing:2px;text-transform:uppercase}
+footer{background:rgba(5,5,10,0.9);border-top:1px solid rgba(255,210,77,0.15);padding:40px 20px;text-align:center;color:#666;font-size:13px;position:relative;z-index:1}
+footer .heart{color:#ff3030;animation:heartBeat 1.5s infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media (max-width:768px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  section{padding:60px 20px}
+  .about-grid{grid-template-columns:1fr;gap:30px}
+  .about-visual{height:280px}
+  .modal-portrait{height:200px}
+  .modal-header{flex-direction:column;text-align:center;padding:20px}
+  .modal-body{padding:20px}
+  .modal-name{font-size:24px}
+}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#0a0a0f}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff3030,#ffd24d);border-radius:5px}
+#toTop{position:fixed;bottom:30px;right:30px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ff3030,#a01010);color:#fff;border:none;font-size:24px;cursor:pointer;opacity:0;pointer-events:none;transition:all 0.3s;box-shadow:0 0 20px rgba(255,48,48,0.5);z-index:99}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{transform:translateY(-5px) scale(1.1);box-shadow:0 0 40px rgba(255,48,48,0.8)}
+#soundToggle{position:fixed;bottom:30px;left:30px;width:50px;height:50px;border-radius:50%;background:rgba(30,30,40,0.9);border:1px solid rgba(255,210,77,0.4);color:#ffd24d;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;box-shadow:0 0 15px rgba(255,210,77,0.25);z-index:99}
+#soundToggle:hover{transform:scale(1.1);border-color:#ff3030;color:#ff3030;box-shadow:0 0 25px rgba(255,48,48,0.5)}
+#soundToggle.muted{color:#666;border-color:rgba(100,100,100,0.4);box-shadow:none}
+</style>
+</head>
+<body>
+<canvas id="bg-particles"></canvas>
+<nav id="nav">
+  <div class="nav-logo" onclick="scrollTo({top:0,behavior:'smooth'})">INVINCIBLE</div>
+  <ul class="nav-links">
+    <li><a href="#about">О герое</a></li>
+    <li><a href="#characters">Персонажи</a></li>
+    <li><a href="#timeline">История</a></li>
+    <li><a href="#stats">Факты</a></li>
+  </ul>
+</nav>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <h1 class="hero-title" id="heroTitle"></h1>
+  <div class="hero-sub">Неуязвимый • 2021 — н.в.</div>
+  <p class="hero-desc">История Марка Грейсона — обычного подростка, который узнаёт, что его отец — самый могущественный супергерой на Земле. И что это не всегда хорошо.</p>
+  <div class="hero-cta">
+    <a href="#about" class="btn btn-primary">Узнать больше</a>
+    <a href="#characters" class="btn btn-secondary">Персонажи</a>
+  </div>
+</section>
+<section id="about">
+  <h2 class="section-title">Кто такой <span>Инвинсибл</span>?</h2>
+  <p class="section-sub">Марк Грейсон — герой с Земли, но с кровью Вилтрумитов</p>
+  <div class="about-grid">
+    <div class="about-text">
+      <h3>Марк Грейсон</h3>
+      <p>Марк — <span class="highlight">семнадцатилетний подросток</span>, чья жизнь переворачивается, когда его отец Нолан раскрывает правду: он — Омни-Мен, легендарный супергерой с планеты Вилтрум.</p>
+      <p>Вскоре Марк обнаруживает у себя <span class="highlight">сверхсилу, суперскорость и способность летать</span> — и становится героем под именем <span class="highlight">Инвинсибл</span>.</p>
+      <p>Но чем больше он узнаёт о наследии Вилтрумитов, тем страшнее становится правда. Его отец — не тот, кем кажется. А Земля — не так безопасна, как думалось.</p>
+    </div>
+    <div class="about-visual" id="aboutVisual">
+      <img src="img/marc.jpg" alt="Марк Грейсон" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="about-fallback" style="display:none">I</div>
+    </div>
+  </div>
+</section>
+<section id="characters">
+  <h2 class="section-title">Персонажи <span>сериала</span></h2>
+  <p class="section-sub">Нажми на карточку, чтобы прочитать биографию и увидеть портрет</p>
+  <div class="characters-grid" id="charGrid"></div>
+</section>
+<section id="timeline">
+  <h2 class="section-title">История <span>сюжета</span></h2>
+  <p class="section-sub">Краткий пересказ ключевых событий (без спойлеров в конце)</p>
+  <div class="timeline">
+    <div class="timeline-item"><h4>Сезон 1 — Начало</h4><p>Марк получает суперсилы и становится Инвинсиблом. Он учится быть героем, а его отец — Омни-Мен — наставник и кумир. Но в финале сезона раскрывается шокирующая правда о Нолане.</p></div>
+    <div class="timeline-item"><h4>Сезон 2 — Последствия</h4><p>Марк пытается восстановиться после предательства отца. На Землю надвигается новая угроза — Вилтрумиты. Марку приходится брать на себя ответственность за планету.</p></div>
+    <div class="timeline-item"><h4>Сезон 3 — Война</h4><p>Напряжение нарастает. Марк сталкивается с новыми врагами и старыми союзниками. Его решения определят судьбу Земли и Вилтрума.</p></div>
+  </div>
+</section>
+<section id="stats">
+  <h2 class="section-title">Факты <span>в цифрах</span></h2>
+  <p class="section-sub">Invincible в цифрах</p>
+  <div class="stats">
+    <div class="stat-box"><span class="stat-num" data-target="3">0</span><div class="stat-label">Сезона</div></div>
+    <div class="stat-box"><span class="stat-num" data-target="8">0</span><div class="stat-label">Эпизодов в 1 сезоне</div></div>
+    <div class="stat-box"><span class="stat-num" data-target="144">0</span><div class="stat-label">Выпусков комикса</div></div>
+    <div class="stat-box"><span class="stat-num" data-target="2021">0</span><div class="stat-label">Год премьеры</div></div>
+  </div>
+</section>
+<section class="quote-section">
+  <div class="quote" id="quote">Я не могу спасти всех. Но я могу попытаться.<div class="quote-author">— Марк Грейсон</div></div>
+</section>
+<footer>
+  <p>Фанатский сайт по мотивам <strong>Invincible</strong> (Image Comics / Amazon Prime). Все права на персонажей принадлежат их создателям.</p>
+  <p style="margin-top:10px">Сделано с <span class="heart">♥</span> для фанатов</p>
+</footer>
+<button id="toTop" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="soundToggle" title="Вкл/выкл звук">🔊</button>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-portrait" id="modalPortrait">
+      <div class="portrait-badge" id="portraitBadge">ГЕРОЙ</div>
+    </div>
+    <div class="modal-header">
+      <div class="modal-avatar" id="modalAvatar"></div>
+      <div class="modal-header-info">
+        <div class="modal-name" id="modalName"></div>
+        <div class="modal-role" id="modalRole"></div>
+        <div class="modal-tagline" id="modalTagline"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">Биография</div>
+      <div class="modal-bio" id="modalBio"></div>
+      <div class="modal-section-title" style="margin-top:25px">Характеристики</div>
+      <div class="modal-stats" id="modalStats"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== ЗВУКИ =====
+let audioCtx=null,soundMuted=false,audioReady=false;
+function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}
+function ensureAudio(){if(!audioReady){initAudio();audioReady=true}}
+function playSound(type,vol=0.2){
+  if(!audioCtx||soundMuted)return;
+  const t=audioCtx.currentTime,g=audioCtx.createGain();
+  g.connect(audioCtx.destination);g.gain.setValueAtTime(vol,t);
+  const o=audioCtx.createOscillator();
+  if(type==='whoosh'){o.type='sine';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(900,t+0.18);g.gain.exponentialRampToValueAtTime(0.001,t+0.22)}
+  else if(type==='whooshDown'){o.type='sine';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(150,t+0.2);g.gain.exponentialRampToValueAtTime(0.001,t+0.25)}
+  else if(type==='click'){o.type='square';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(300,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+0.07)}
+  else if(type==='hover'){o.type='sine';o.frequency.setValueAtTime(1200,t);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.04)}
+  else if(type==='impact'){o.type='sawtooth';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+0.25);g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3)}
+  else if(type==='pop'){o.type='sine';o.frequency.setValueAtTime(400,t);o.frequency.exponentialRampToValueAtTime(800,t+0.06);g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.08)}
+  else if(type==='toggleOn'){o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(900,t+0.1);g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12)}
+  else if(type==='toggleOff'){o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(300,t+0.1);g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12)}
+  o.connect(g);o.start(t);o.stop(t+0.5);
+}
+document.addEventListener('click',ensureAudio,{once:true});
+document.addEventListener('touchstart',ensureAudio,{once:true});
+document.addEventListener('keydown',ensureAudio,{once:true});
+const soundToggle=document.getElementById('soundToggle');
+soundToggle.addEventListener('click',(e)=>{
+  e.stopPropagation();ensureAudio();soundMuted=!soundMuted;
+  if(soundMuted){soundToggle.textContent='🔇';soundToggle.classList.add('muted');if(audioCtx)playSound('toggleOff',0.15)}
+  else{soundToggle.textContent='🔊';soundToggle.classList.remove('muted');if(audioCtx)playSound('toggleOn',0.15)}
+});
+
+// ===== ДАННЫЕ ПЕРСОНАЖЕЙ =====
+const CHARACTERS={
+  marc:{letter:'M',name:'Марк Грейсон',role:'Инвинсибл',badge:'ГЕРОЙ ЗЕМЛИ',tagline:'«Я не могу спасти всех. Но я могу попытаться.»',
+    bio:['Марк Грейсон — <span class="highlight">семнадцатилетний старшеклассник</span> из Чикаго, чья жизнь была обычной, пока его отец Нолан не открыл ему правду: он — Омни-Мен, могущественный супергерой с планеты Вилтрум. Вскоре после этого у Марка начинают проявляться сверхспособности.','Он берёт себе имя <span class="highlight">Инвинсибл</span> и начинает карьеру героя под руководством отца. Марк быстро понимает, что быть героем — это не только драки со злодеями, но и ответственность, боль и тяжёлые решения.','После шокирующего предательства Нолана Марк остаётся один на один с вопросами о своей идентичности: кто он — землянин или вилтрумит? Сможет ли он защитить планету, которую любит, от собственной крови?','Марк сочетает в себе <span class="highlight">наивность подростка и упрямство героя</span>. Он совершает ошибки, теряет близких, но каждый раз поднимается и продолжает бороться — потому что верит, что может стать лучше.'],
+    stats:[{label:'Настоящее имя',value:'Марк Грейсон'},{label:'Происхождение',value:'Земля / Вилтрум'},{label:'Суперсилы',value:'Сила, полёт, скорость'},{label:'Первое появление',value:'Invincible #1 (2003)'}]},
+  nolan:{letter:'N',name:'Нолан Грейсон',role:'Омни-Мен',badge:'ВИЛТРУМИТ',tagline:'«Я — Омни-Мен. И я здесь, чтобы защищать Землю.»',
+    bio:['Нолан Грейсон — <span class="highlight">легендарный супергерой Земли</span>, известный как Омни-Мен. На протяжении десятилетий он был символом надежды, справедливости и силы для всего человечества. Его подвиги вошли в легенды.','На самом деле Нолан — <span class="highlight">вилтрумит</span>, представитель могущественной расы завоевателей. Он был послан на Землю с тайной миссией — подготовить планету к вторжению. Но за годы жизни среди людей он полюбил свою жену Дебби и сына Марка.','Внутренний конфликт между долгом перед империей и любовью к семье приводит к трагическому финалу: Нолан раскрывает свою истинную сущность и наносит Марку жестокое поражение. Он улетает с Земли, оставив сына в смятении.','Нолан — <span class="highlight">сложный антагонист</span>, которого невозможно однозначно ненавидеть. Его поступки ужасны, но мотивы — глубоко человечны. Он верит, что делает это ради будущего своего сына.'],
+    stats:[{label:'Настоящее имя',value:'Нолан Грейсон'},{label:'Происхождение',value:'Вилтрум'},{label:'Суперсилы',value:'Сверхсила, полёт, выносливость'},{label:'Первое появление',value:'Invincible #1 (2003)'}]},
+  debbie:{letter:'D',name:'Дебби Грейсон',role:'Мать Марка',badge:'СЕМЬЯ',tagline:'«Я не знала, за кого вышла замуж.»',
+    bio:['Дебби Грейсон — <span class="highlight">обычная женщина</span>, жена Нолана и мать Марка. Она работает риелтором и ведёт спокойную жизнь в пригороде Чикаго. До определённого момента она даже не подозревала, кем на самом деле является её муж.','Когда Нолан раскрывает правду и улетает, <span class="highlight">жизнь Дебби рушится</span>. Она остаётся одна с сыном, который теперь тоже герой, и пытается осмыслить десятилетия лжи. Это одна из самых трогательных сюжетных линий сериала.','Дебби — <span class="highlight">сильная и стойкая женщина</span>, которая, несмотря на предательство, продолжает любить сына и поддерживать его. Она становится одним из немногих якорей нормальности в жизни Марка.','Её персонаж показывает, что настоящая сила — не всегда в суперспособностях. Иногда это способность жить дальше, когда рушится всё, во что ты верила.'],
+    stats:[{label:'Настоящее имя',value:'Дебби Грейсон'},{label:'Происхождение',value:'Земля'},{label:'Суперсилы',value:'Отсутствуют'},{label:'Первое появление',value:'Invincible #1 (2003)'}]},
+  allen:{letter:'A',name:'Аллен-Пришелец',role:'Союзник',badge:'ПРИШЕЛЕЦ',tagline:'«Я не умру. Я никогда не умираю. Это моя фишка.»',
+    bio:['Аллен-Пришелец — <span class="highlight">инопланетный агент</span>, представитель расы, которая следит за галактическими угрозами. Он один из первых, кто предупреждает Землю об опасности Вилтрумитов.','Аллен обладает уникальной способностью — <span class="highlight">регенерацией</span>. Каждый раз, когда его убивают, он возвращается к жизни, иногда даже более сильным. Эта способность сделала его незаменимым разведчиком и союзником.','Несмотря на свою <span class="highlight">назойливость и странный юмор</span>, Аллен — верный друг и надёжный товарищ. Он помогает Марку разобраться в галактической политике и поддерживает его в трудные моменты.','Аллен — один из немногих, кто знает правду о Вилтруме и пытается предотвратить катастрофу. Его история — это история о том, как даже один упрямый пришелец может изменить судьбу галактики.'],
+    stats:[{label:'Настоящее имя',value:'Аллен'},{label:'Происхождение',value:'Неизвестная планета'},{label:'Суперсилы',value:'Бессмертие, регенерация'},{label:'Первое появление',value:'Invincible #7 (2003)'}]},
+  cecil:{letter:'C',name:'Сесил Стедман',role:'Директор GDA',badge:'GDA',tagline:'«Я делаю грязную работу, чтобы вы могли спать спокойно.»',
+    bio:['Сесил Стедман — <span class="highlight">директор Глобального Агентства Защиты (GDA)</span>, секретной организации, которая координирует действия супергероев и защищает Землю от угроз. Он один из самых влиятельных людей на планете.','Сесил — <span class="highlight">хладнокровный стратег и прагматик</span>. Он готов пойти на многое ради безопасности Земли, включая сомнительные с моральной точки зрения решения. Его методы часто вызывают споры, но результаты говорят сами за себя.','После инцидента с Омни-Меном именно Сесил берёт на себя ответственность за защиту планеты и пытается подготовить её к возможному вторжению Вилтрумитов. Он видит в Марке потенциал и становится его наставником.','Сесил — <span class="highlight">неоднозначный персонаж</span>: его нельзя назвать злодеем, но и героем в классическом понимании тоже. Он человек, который несёт на себе груз ответственности за судьбы миллиардов.'],
+    stats:[{label:'Настоящее имя',value:'Сесил Стедман'},{label:'Происхождение',value:'Земля'},{label:'Суперсилы',value:'Отсутствуют (но есть ресурсы GDA)'},{label:'Первое появление',value:'Invincible #1 (2003)'}]},
+  atom:{letter:'E',name:'Атом-Ив',role:'Герой',badge:'ГЕРОЙ',tagline:'«Я могу создать что угодно. Но не могу вернуть то, что потеряла.»',
+    bio:['Атом-Ив (настоящее имя — <span class="highlight">Иви</span>) — молодая героиня с уникальной способностью <span class="highlight">трансмутации материи</span>. Она может превращать один элемент в другой, создавая практически что угодно из воздуха.','Ив — <span class="highlight">искренняя и справедливая</span>, она верит в идеалы героизма и старается помогать людям. Её способности делают её одним из самых универсальных героев Земли, хотя сама она иногда сомневается в своей полезности.','Она становится <span class="highlight">близким другом и союзником Марка</span>, поддерживая его в трудные моменты. Их отношения — одна из важных сюжетных линий сериала, полная тепла, юмора и драмы.','Атом-Ив — это пример героя, который не обладает сверхсилой в классическом понимании, но чьи способности и характер делают её незаменимой. Она доказывает, что героизм — это не только кулаки.'],
+    stats:[{label:'Настоящее имя',value:'Иви'},{label:'Происхождение',value:'Земля'},{label:'Суперсилы',value:'Трансмутация материи'},{label:'Первое появление',value:'Invincible #1 (2003)'}]}
+};
+
+// ===== РЕНДЕР КАРТОЧЕК С КАРТИНКАМИ =====
+const charGrid=document.getElementById('charGrid');
+Object.keys(CHARACTERS).forEach(key=>{
+  const c=CHARACTERS[key];
+  const card=document.createElement('div');
+  card.className='char-card';
+  card.dataset.char=key;
+  card.innerHTML=`
+    <div class="char-avatar ${key}">
+      <img src="img/${key}.jpg" alt="${c.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="avatar-fallback" style="display:none">${c.letter}</div>
+    </div>
+    <div class="char-name">${c.name}</div>
+    <div class="char-role">${c.role}</div>
+    <div class="char-desc">${c.bio[0].replace(/<[^>]*>/g,'').slice(0,110)}...</div>
+    <div class="char-more">Нажми, чтобы узнать больше →</div>
+  `;
+  card.addEventListener('click',()=>{ensureAudio();playSound('click',0.15);setTimeout(()=>playSound('whoosh',0.18),50);openModal(key)});
+  let hoverTimer=null;
+  card.addEventListener('mouseenter',()=>{if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>playSound('hover'),80)});
+  card.addEventListener('mouseleave',()=>{if(hoverTimer)clearTimeout(hoverTimer)});
+  charGrid.appendChild(card);
+});
+
+// ===== МОДАЛКА =====
+const modalOverlay=document.getElementById('modalOverlay');
+const modalAvatar=document.getElementById('modalAvatar');
+const modalName=document.getElementById('modalName');
+const modalRole=document.getElementById('modalRole');
+const modalTagline=document.getElementById('modalTagline');
+const modalBio=document.getElementById('modalBio');
+const modalStats=document.getElementById('modalStats');
+const modalPortrait=document.getElementById('modalPortrait');
+const portraitBadge=document.getElementById('portraitBadge');
+
+function openModal(key){
+  const c=CHARACTERS[key];
+  if(!c)return;
+  // Портрет — картинка из папки img
+  portraitBadge.textContent=c.badge;
+  modalPortrait.querySelectorAll('img, .portrait-fallback').forEach(s=>s.remove());
+  const img=document.createElement('img');
+  img.src='img/'+key+'.jpg';
+  img.alt=c.name;
+  img.onerror=function(){
+    this.style.display='none';
+    const fallback=document.createElement('div');
+    fallback.className='portrait-fallback';
+    fallback.textContent=c.letter;
+    modalPortrait.insertBefore(fallback,portraitBadge);
+  };
+  modalPortrait.insertBefore(img,portraitBadge);
+  // Аватар в хедере — тоже картинка
+  modalAvatar.innerHTML='';
+  const avImg=document.createElement('img');
+  avImg.src='img/'+key+'.jpg';
+  avImg.alt=c.name;
+  avImg.onerror=function(){
+    this.style.display='none';
+    const fb=document.createElement('div');
+    fb.className='avatar-fallback';
+    fb.textContent=c.letter;
+    modalAvatar.appendChild(fb);
+  };
+  modalAvatar.appendChild(avImg);
+  // Текст
+  modalName.textContent=c.name;
+  modalRole.textContent=c.role;
+  modalTagline.textContent=c.tagline;
+  modalBio.innerHTML=c.bio.map(p=>`<p>${p}</p>`).join('');
+  modalStats.innerHTML=c.stats.map(s=>`<div class="modal-stat"><div class="modal-stat-label">${s.label}</div><div class="modal-stat-value">${s.value}</div></div>`).join('');
+  modalOverlay.classList.add('show');
+  document.body.classList.add('modal-open');
+  document.getElementById('modal').scrollTop=0;
+}
+
+function closeModal(){
+  playSound('whooshDown',0.15);
+  modalOverlay.classList.remove('show');
+  document.body.classList.remove('modal-open');
+}
+
+document.getElementById('modalClose').addEventListener('click',closeModal);
+modalOverlay.addEventListener('click',e=>{if(e.target===modalOverlay)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOverlay.classList.contains('show'))closeModal()});
+
+// ===== ЗАГОЛОВОК =====
+const titleText='INVINCIBLE';
+const heroTitle=document.getElementById('heroTitle');
+titleText.split('').forEach((ch,i)=>{
+  const span=document.createElement('span');
+  span.className='letter';span.textContent=ch;
+  span.style.animationDelay=(i*0.08)+'s';
+  heroTitle.appendChild(span);
+  setTimeout(()=>{if(audioReady)playSound('pop',0.05)},300+i*80);
+});
+
+// ===== ЧАСТИЦЫ =====
+const canvas=document.getElementById('bg-particles');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+class Particle{
+  constructor(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.size=Math.random()*2+0.5;this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;this.color=Math.random()>0.5?'255,210,77':'255,48,48';this.alpha=Math.random()*0.6+0.2}
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>canvas.width)this.vx*=-1;if(this.y<0||this.y>canvas.height)this.vy*=-1}
+  draw(){ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill()}
+}
+for(let i=0;i<80;i++)particles.push(new Particle());
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+    const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<100){ctx.strokeStyle=`rgba(255,48,48,${0.15*(1-d/100)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}
+  }
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== СКРОЛЛ =====
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>50);document.getElementById('toTop').classList.toggle('show',window.scrollY>500)});
+
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('visible')});
+},{threshold:0.15});
+document.querySelectorAll('.char-card, .timeline-item, .quote').forEach(el=>observer.observe(el));
+
+// ===== СЧЁТЧИКИ =====
+const statObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el=entry.target;const target=+el.dataset.target;
+      let current=0;const step=Math.max(1,Math.floor(target/60));
+      playSound('impact',0.12);
+      const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}el.textContent=current},25);
+      statObserver.unobserve(el);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.stat-num').forEach(el=>statObserver.observe(el));
+
+// ===== 3D-НАКЛОН =====
+document.querySelectorAll('.char-card').forEach(card=>{
+  card.addEventListener('mousemove',(e)=>{
+    const rect=card.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const rx=(y-rect.height/2)/(rect.height/2)*5;
+    const ry=(x-rect.width/2)/(rect.width/2)*-5;
+    card.style.transform=`translateY(-10px) scale(1.03) perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform=''});
+});
+</script>
+</body>
+</html>
